@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlantGuard — Smart Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C7.6 3 5 6.2 5 10c0 5.1 7 11 7 11s7-5.9 7-11c0-3.8-2.6-7-7-7Z" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v9M9.2 9.7c1.4.9 4.2.9 5.6 0M9.2 13.4c1.4.9 4.2.9 5.6 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Plant<span>Guard</span></div>
+          <div class="brand-sub">Smart Farming Assistant</div>
+        </div>
+        <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close menu">×</button>
+      </div>
+
+      <div class="side-card">
+        <p class="eyebrow">About this tool</p>
+        <p class="side-copy">AI-powered leaf analysis that identifies likely plant diseases and returns practical, sustainable treatment guidance.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="side-stat">
+          <div class="stat-value">{{ num_classes }}</div>
+          <div class="stat-label">Classes</div>
+        </div>
+        <div class="side-stat">
+          <div class="stat-value">AI</div>
+          <div class="stat-label">Detection</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <div class="nav-label">Workspace</div>
+        <a class="nav-item active" href="#overview"><span>⌂</span> Dashboard</a>
+        <a class="nav-item" href="#scanner"><span>＋</span> Leaf Scanner</a>
+        <a class="nav-item" href="#knowledge"><span>◌</span> Knowledge Base</a>
+      </nav>
+
+      <div class="help-card">
+        <div class="help-icon">?</div>
+        <div>
+          <div class="help-title">Best results</div>
+          <div class="help-copy">Use one leaf, good daylight, and fill most of the frame.</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="hamburger" id="hamburger" type="button" aria-label="Open menu">☰</button>
+        <div class="topbar-pill"><span class="status-dot"></span> Model dashboard</div>
+      </header>
+
+      {% if not model_ready %}
+      <div class="model-warning" role="alert">
+        <strong>Model not loaded.</strong> Train the model first, then restart the Flask server.
+        <code>python model/train.py</code>
+      </div>
+      {% endif %}
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="hero-badge"><span>✦</span> Sustainable plant intelligence</div>
+          <h1 class="hero-title"><span>Understand your leaf.</span><span>Protect your crop.</span></h1>
+          <p class="hero-sub">Upload a clear leaf photo and PlantGuard will compare it with <strong>{{ num_classes }}</strong> trained disease and health classes, then show the closest diagnosis and treatment guidance.</p>
+          <a class="hero-cta" href="#scanner">Start a leaf scan <span>→</span></a>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="leaf-orb leaf-orb-a"></div>
+          <div class="leaf-orb leaf-orb-b"></div>
+          <div class="leaf-illustration">
+            <svg viewBox="0 0 360 280" fill="none">
+              <path d="M185 239C183 178 191 112 227 58" stroke="#1f4d29" stroke-width="8" stroke-linecap="round"/>
+              <path d="M184 197C157 167 130 149 96 147" stroke="#2f8f43" stroke-width="6" stroke-linecap="round"/>
+              <path d="M190 162C216 138 246 122 279 122" stroke="#2f8f43" stroke-width="6" stroke-linecap="round"/>
+              <path d="M184 124C159 96 130 80 98 78" stroke="#3fa856" stroke-width="6" stroke-linecap="round"/>
+              <path d="M197 92C222 72 251 62 284 66" stroke="#3fa856" stroke-width="6" stroke-linecap="round"/>
+              <path d="M227 58C214 83 196 102 173 112C148 124 128 115 121 99C135 67 164 50 196 46C208 45 220 49 227 58Z" fill="#8fd15b" fill-opacity="0.55" stroke="#1f4d29" stroke-width="4"/>
+              <path d="M96 147C120 132 146 132 163 143C172 149 174 159 166 170C139 176 114 169 96 147Z" fill="#3fa856" fill-opacity="0.55" stroke="#1f4d29" stroke-width="4"/>
+              <path d="M279 122C253 104 228 101 211 108C201 112 198 123 205 134C230 139 257 134 279 122Z" fill="#b7e58a" fill-opacity="0.72" stroke="#1f4d29" stroke-width="4"/>
+              <path d="M98 78C121 63 145 60 162 68C172 73 173 83 167 93C143 98 118 93 98 78Z" fill="#8fd15b" fill-opacity="0.58" stroke="#1f4d29" stroke-width="4"/>
+              <path d="M284 66C263 51 237 49 220 57C210 62 208 72 214 82C237 86 265 79 284 66Z" fill="#3fa856" fill-opacity="0.55" stroke="#1f4d29" stroke-width="4"/>
+            </svg>
+          </div>
+          <div class="hero-note">Leaf image → trained model → action</div>
+        </div>
+      </section>
+
+      <section class="workspace section" id="scanner">
+        <div class="section-heading">
+          <div class="section-icon">↥</div>
+          <div>
+            <div class="section-kicker">Leaf scanner</div>
+            <div class="section-subtitle">Upload one image to begin an analysis</div>
+          </div>
+        </div>
+
+        <form id="upload-form" novalidate>
+          <div class="upload-card" id="upload-card">
+            <label class="upload-inner" for="file-input">
+              <div class="upload-icon">↥<small>JPG / PNG</small></div>
+              <div class="upload-text">
+                <div class="upload-tag">PHOTO INPUT</div>
+                <div class="upload-title">Drop a leaf photo here, or <button id="browse-btn" type="button">click to upload</button></div>
+                <div class="upload-hint">Best results come from one leaf, close framing, and even daylight.</div>
+              </div>
+              <div class="upload-side" aria-hidden="true"><div class="mini-leaf"></div><span>Ready to scan</span></div>
+            </label>
+            <div class="tip-banner"><span class="tip-icon" aria-hidden="true">✦</span><span><strong>Tip:</strong> avoid blurry, dark, or multi-leaf photos for more reliable predictions.</span></div>
+            <input type="file" id="file-input" name="image" accept="image/jpeg,image/png" aria-label="Upload a leaf photo (JPG or PNG)" {% if not model_ready %}disabled{% endif %}>
+          </div>
+
+          <div class="scan-actions">
+            <button class="scan-btn" id="scan-btn" type="submit" {% if not model_ready %}disabled{% endif %}><span id="scan-btn-label">Run diagnosis</span><span>→</span></button>
+            <button class="reset-btn" id="reset-btn" type="button" hidden>Upload another</button>
+          </div>
+        </form>
+
+        <div class="analysis-wrap" id="analysis-wrap">
+          <div class="preview-card">
+            <div class="preview-img-wrap">
+              <img id="preview-img" alt="Uploaded leaf preview">
+              <div class="scan-sweep" id="scan-sweep"></div>
+            </div>
+            <div class="preview-caption"><span id="preview-filename">leaf-photo.jpg</span><button type="button" id="reupload-btn">Replace photo</button></div>
+          </div>
+
+          <div class="result-card" aria-live="polite">
+            <div class="analyzing-block" id="analyzing-block">
+              <div class="status-row"><span class="status-dot pulse"></span><span class="status-label">Analyzing leaf</span></div>
+              <div class="analyzing-title">Running detection model…</div>
+              <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+              <div class="analyzing-steps">
+                <div class="analyzing-step" data-step="0">✓ <span>Reading image &amp; checking quality</span></div>
+                <div class="analyzing-step" data-step="1">✓ <span>Preparing leaf pixels</span></div>
+                <div class="analyzing-step" data-step="2">✓ <span>Matching against trained model</span></div>
+                <div class="analyzing-step" data-step="3">✓ <span>Preparing recommendation</span></div>
+              </div>
+            </div>
+
+            <div class="result-block" id="result-block" hidden>
+              <div class="status-row"><span class="status-dot"></span><span class="status-label">Detection complete</span></div>
+              <div>
+                <div class="disease-label">Closest match</div>
+                <div class="disease-name" id="res-disease">—</div>
+              </div>
+              <div class="confidence-row">
+                <div class="confidence-ring" id="conf-ring" data-pct="0"><span id="conf-inner">0%</span></div>
+                <div class="confidence-text">Model confidence <strong id="res-confidence">0%</strong><br><span>based on the image patterns detected.</span></div>
+              </div>
+              <div class="info-tile">
+                <div class="info-key">Overview</div>
+                <div class="info-value" id="res-overview">—</div>
+              </div>
+              <div class="treatment-box">
+                <h4>♧ Sustainable treatment guidance</h4>
+                <p id="res-treatment">—</p>
+              </div>
+              <div class="matches-box">
+                <div class="info-key">Other close matches</div>
+                <div id="top3-list" class="matches-list"></div>
+              </div>
+              <div class="disclaimer"><strong>Note:</strong> AI predictions are guidance only. Confirm important treatment decisions with a local agricultural expert.</div>
+              <div class="result-actions"><button class="btn-sm-primary" id="result-reset" type="button">Scan another leaf</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-box" id="error-section" role="alert" aria-live="assertive" hidden><span aria-hidden="true">!</span><p id="error-message"></p></div>
+      </section>
+
+      <section class="trust-banner">
+        <div class="trust-icon">✓</div>
+        <div><div class="trust-title">Built for practical, sustainable crop care</div><p>PlantGuard combines image classification with treatment notes from the project's disease knowledge base, keeping the interface focused on actionable next steps.</p></div>
+      </section>
+
+      <section class="section" id="knowledge">
+        <div class="section-heading">
+          <div class="section-icon">◌</div>
+          <div>
+            <div class="section-kicker">Knowledge base</div>
+            <div class="section-subtitle">{{ num_classes }} trained classes currently available</div>
+          </div>
+        </div>
+        <div class="classes-grid">
+          {% for name in covered_classes %}
+          <div class="class-chip"><span></span>{{ name }}</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-title">PlantGuard · Smart Plant Disease Detection</div>
+        <div class="footer-copy">AI-generated results are informational and should be validated before major treatment decisions.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
